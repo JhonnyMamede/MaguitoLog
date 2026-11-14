@@ -1,0 +1,57 @@
+-- ==========================================================
+-- BANCO DE DADOS: MAGUITOLOG
+-- Estrutura completa e atualizada
+-- ==========================================================
+
+CREATE DATABASE IF NOT EXISTS backlog_jogos 
+DEFAULT CHARACTER SET utf8mb4 
+DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE backlog_jogos;
+
+-- ----------------------------------------------------------
+-- 1. Tabela de Usuários
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS usuario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------
+-- 2. Tabela de Plataformas (Isolada por usuário)
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS plataforma (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(60) NOT NULL,
+    usuario_id INT NOT NULL,
+    CONSTRAINT fk_plataforma_usuario 
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id) 
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------
+-- 3. Tabela de Jogos (Isolada por usuário + Status Platinado)
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS jogo (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(150) NOT NULL,
+    genero VARCHAR(80) DEFAULT NULL,
+    ano INT DEFAULT NULL,
+    capa_url TEXT DEFAULT NULL,
+    status ENUM('quero_jogar', 'jogando', 'zerado', 'platinado', 'abandonado') NOT NULL DEFAULT 'quero_jogar',
+    nota DECIMAL(3,1) DEFAULT NULL,
+    horas_jogadas INT NOT NULL DEFAULT 0,
+    comentarios TEXT DEFAULT NULL,
+    plataforma_id INT DEFAULT NULL,
+    usuario_id INT NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_jogo_plataforma 
+        FOREIGN KEY (plataforma_id) REFERENCES plataforma(id) 
+        ON DELETE SET NULL,
+    CONSTRAINT fk_jogo_usuario 
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id) 
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
