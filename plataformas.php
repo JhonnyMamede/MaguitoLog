@@ -1,18 +1,18 @@
 <?php
 require_once 'includes/conexao.php';
 require_once 'includes/funcoes.php';
-include 'includes/header.php'; // Garante a sessão e traz $usuario_id
 
+$usuario_id = exigir_login();
 $erros = [];
 
-// Cadastrar nova plataforma para o utilizador logado
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btCadastrar'])) {
+    validar_csrf();
+
     $nome = trim($_POST['nome'] ?? '');
 
     if ($nome === '' || mb_strlen($nome) > 60) {
         $erros[] = 'Informe o nome da plataforma (até 60 caracteres).';
     } else {
-        // Verifica se este utilizador já tem uma plataforma com esse nome
         $stmtCheck = mysqli_prepare($con, "SELECT id FROM plataforma WHERE nome = ? AND usuario_id = ?");
         mysqli_stmt_bind_param($stmtCheck, "si", $nome, $usuario_id);
         mysqli_stmt_execute($stmtCheck);
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btCadastrar'])) {
         } else {
             $stmtInsert = mysqli_prepare($con, "INSERT INTO plataforma (nome, usuario_id) VALUES (?, ?)");
             mysqli_stmt_bind_param($stmtInsert, "si", $nome, $usuario_id);
-            
+
             try {
                 mysqli_stmt_execute($stmtInsert);
                 flash('success', 'Plataforma "' . $nome . '" cadastrada com sucesso!');
@@ -35,11 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btCadastrar'])) {
     }
 }
 
-// Excluir plataforma do utilizador logado
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btExcluir'])) {
+    validar_csrf();
+
     $plat_id = (int)($_POST['id'] ?? 0);
 
-    // Verifica se existem jogos associados a esta plataforma
     $stmtJogos = mysqli_prepare($con, "SELECT COUNT(*) AS qtd FROM jogo WHERE plataforma_id = ? AND usuario_id = ?");
     mysqli_stmt_bind_param($stmtJogos, "ii", $plat_id, $usuario_id);
     mysqli_stmt_execute($stmtJogos);
@@ -60,12 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['btExcluir'])) {
     redirecionar('plataformas.php');
 }
 
-// Listar apenas as plataformas deste utilizador
-$stmtList = mysqli_prepare($con, "SELECT p.id, p.nome, COUNT(j.id) AS total_jogos 
-                                  FROM plataforma p 
-                                  LEFT JOIN jogo j ON j.plataforma_id = p.id AND j.usuario_id = p.usuario_id 
-                                  WHERE p.usuario_id = ? 
-                                  GROUP BY p.id, p.nome 
+$stmtList = mysqli_prepare($con, "SELECT p.id, p.nome, COUNT(j.id) AS total_jogos
+                                  FROM plataforma p
+                                  LEFT JOIN jogo j ON j.plataforma_id = p.id AND j.usuario_id = p.usuario_id
+                                  WHERE p.usuario_id = ?
+                                  GROUP BY p.id, p.nome
                                   ORDER BY p.nome");
 mysqli_stmt_bind_param($stmtList, "i", $usuario_id);
 mysqli_stmt_execute($stmtList);
@@ -73,6 +72,7 @@ $plataformas = todas_linhas(mysqli_stmt_get_result($stmtList));
 
 $titulo_pagina = 'Plataformas';
 $pagina = 'plataformas';
+include 'includes/header.php';
 ?>
 
 <h1 class="mb-4">Minhas plataformas</h1>
@@ -86,9 +86,10 @@ $pagina = 'plataformas';
     <div class="painel">
       <h2 class="h5 mb-3">Nova plataforma</h2>
       <form method="post">
+        <?= campo_csrf() ?>
         <div class="form-group">
           <label for="nome">Nome da plataforma</label>
-          <input type="text" class="form-control" id="nome" name="nome" maxlength="60" required placeholder="Ex: PC, PlayStation 2, Switch...">
+          <input type="text" class="form-control" id="nome" name="nome" maxlength="60" required placeholder="Ex: PC, PlayStation 5, Switch...">
         </div>
         <button type="submit" name="btCadastrar" class="btn btn-gv btn-block">Adicionar</button>
       </form>
@@ -117,6 +118,7 @@ $pagina = 'plataformas';
                   <td class="text-center align-middle"><?= (int)$p['total_jogos'] ?></td>
                   <td class="text-right align-middle">
                     <form method="post" class="d-inline" onsubmit="return confirm('Excluir a plataforma <?= e($p['nome']) ?>?');">
+                      <?= campo_csrf() ?>
                       <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
                       <button type="submit" name="btExcluir" class="btn btn-sm btn-outline-danger">Excluir</button>
                     </form>

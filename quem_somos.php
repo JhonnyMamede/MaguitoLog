@@ -1,7 +1,7 @@
 <?php
-// quem_somos.php - página informativa
 require_once 'includes/conexao.php';
 require_once 'includes/funcoes.php';
+
 $titulo_pagina = 'Quem somos';
 $pagina = 'sobre';
 include 'includes/header.php';
@@ -13,7 +13,7 @@ include 'includes/header.php';
   <div class="col-lg-8">
     <div class="mb-5">
       <h2 class="h5 text-uppercase text-muted mb-3" style="letter-spacing: 0.05em;">O projeto</h2>
-      <p class="lead text-white" style="font-weight: 400;">O MaguitoLog tem como objetivo facilitar a experiencia de qualquer gamer que deseja organizar seus jogos de maneira prática e facilmente acessível.</p>
+      <p class="lead text-white" style="font-weight: 400;">O MaguitoLog tem como objetivo facilitar a experiência de qualquer gamer que deseja organizar seus jogos de maneira prática e facilmente acessível.</p>
       <p class="text-muted">Trabalho da segunda avaliação da disciplina de Desenvolvimento Web, Ciência da Computação, UFF Rio das Ostras.</p>
     </div>
 

@@ -1,8 +1,4 @@
 <?php
-// ---------------------------------------------------------
-// funcoes.php - funções reutilizadas pelas páginas
-// ---------------------------------------------------------
-// Status do jogo: valor salvo no banco => texto mostrado na tela
 $STATUS = [
     'quero_jogar' => 'Quero jogar',
     'jogando'     => 'Jogando',
@@ -11,15 +7,13 @@ $STATUS = [
     'abandonado'  => 'Abandonado',
 ];
 
-// Classe CSS de cada status
 $STATUS_CLASSE = [
     'quero_jogar' => 'st-quero',
     'jogando'     => 'st-jogando',
     'zerado'      => 'st-zerado',
     'platinado'   => 'st-platinado',
-    'abandonado'  => 'st-abandonado', 
+    'abandonado'  => 'st-abandonado',
 ];
-
 
 if (!function_exists('mb_strlen')) {
     function mb_strlen($s) { return preg_match_all('/./us', (string)$s); }
@@ -37,47 +31,42 @@ if (!function_exists('mb_strtoupper')) {
     function mb_strtoupper($s) { return strtoupper((string)$s); }
 }
 
-
 function e($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
 }
 
-
-function esc($con, $valor) {
-    return mysqli_real_escape_string($con, (string)$valor);
-}
-
-
-function sql_texto($con, $valor) {
-    if ($valor === null || $valor === '') {
-        return "NULL";
-    }
-    return "'" . esc($con, $valor) . "'";
-}
-
-
-function sql_inteiro($valor) {
-    if ($valor === null || $valor === '') {
-        return "NULL";
-    }
-    return (string)(int)$valor;
-}
-
-
-function sql_nota($valor) {
-    if ($valor === null || $valor === '') {
-        return "NULL";
-    }
-    return number_format((float)$valor, 1, '.', '');
-}
-
-// Vai para outra página e encerra o script
 function redirecionar($url) {
     header("Location: " . $url);
     exit;
 }
 
-// Mensagem que aparece uma única vez na próxima página
+function exigir_login() {
+    if (empty($_SESSION['usuario_logado']) || empty($_SESSION['usuario_id'])) {
+        redirecionar('login.php');
+    }
+    return (int)$_SESSION['usuario_id'];
+}
+
+function csrf_token() {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function campo_csrf() {
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function validar_csrf() {
+    $token = $_POST['csrf_token'] ?? '';
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        flash('danger', 'Sessão expirada ou requisição inválida. Tente novamente.');
+        $destino = $_SERVER['REQUEST_URI'] ?? 'index.php';
+        redirecionar($destino);
+    }
+}
+
 function flash($tipo, $mensagem) {
     $_SESSION['flash'] = ['tipo' => $tipo, 'msg' => $mensagem];
 }
@@ -93,7 +82,6 @@ function mostrar_flash() {
     }
 }
 
-// Transforma o resultado de um SELECT em um array de linhas
 function todas_linhas($resultado) {
     $linhas = [];
     while ($linha = mysqli_fetch_assoc($resultado)) {
@@ -102,7 +90,6 @@ function todas_linhas($resultado) {
     return $linhas;
 }
 
-// Lista de plataformas (usada nos selects)
 function buscar_plataformas($con, $usuario_id = null) {
     $usuario_id = (int)($usuario_id ?? $_SESSION['usuario_id'] ?? 0);
     $stmt = mysqli_prepare($con, "SELECT id, nome FROM plataforma WHERE usuario_id = ? ORDER BY nome");
@@ -111,45 +98,66 @@ function buscar_plataformas($con, $usuario_id = null) {
     return todas_linhas(mysqli_stmt_get_result($stmt));
 }
 
-// Lê os campos do formulário de jogo e remove espaços extras
 function dados_jogo($post) {
     return [
         'titulo'        => trim($post['titulo'] ?? ''),
         'genero'        => trim($post['genero'] ?? ''),
         'ano'           => trim($post['ano'] ?? ''),
         'capa_url'      => trim($post['capa_url'] ?? ''),
-        'status'        => $post['status'] ?? '',
-        'nota'          => trim($post['nota'] ?? ''),
-        'horas_jogadas' => trim($post['horas_jogadas'] ?? '0'),
-        'comentario'    => trim($post['comentario'] ?? ''),
+        'status'        => trim($post['status'] ?? 'quero_jogar'),
+        'nota'          => str_replace(',', '.', trim($post['nota'] ?? '')),
+        'horas_jogadas' => trim($post['horas_jogadas'] ?? ''),
+        'comentarios'   => trim($post['comentarios'] ?? ''),
         'plataforma_id' => (int)($post['plataforma_id'] ?? 0),
     ];
 }
 
-// Validação feita no servidor (a do JavaScript é só um conforto extra)
-function validar_jogo($d, $status) {
+function validar_jogo($con, $d, $status, $usuario_id) {
     $erros = [];
-    if ($d['titulo'] === '' || mb_strlen($d['titulo']) > 120) {
-        $erros[] = 'Informe o título do jogo (até 120 caracteres).';
+
+    if ($d['titulo'] === '' || mb_strlen($d['titulo']) > 150) {
+        $erros[] = 'Informe o título do jogo (até 150 caracteres).';
     }
-    if ($d['plataforma_id'] <= 0) {
-        $erros[] = 'Escolha uma plataforma.';
+    if ($d['genero'] !== '' && mb_strlen($d['genero']) > 80) {
+        $erros[] = 'O gênero deve ter no máximo 80 caracteres.';
     }
     if (!isset($status[$d['status']])) {
         $erros[] = 'Escolha um status válido.';
     }
+
     $anoMax = (int)date('Y') + 2;
     if ($d['ano'] !== '' && (!ctype_digit($d['ano']) || (int)$d['ano'] < 1970 || (int)$d['ano'] > $anoMax)) {
-        $erros[] = 'O ano deve estar entre 1970 e ' . $anoMax . '.';
+        $erros[] = 'O ano de lançamento deve estar entre 1970 e ' . $anoMax . '.';
     }
-    if ($d['nota'] !== '' && (!is_numeric($d['nota']) || $d['nota'] < 0 || $d['nota'] > 10)) {
+
+    if ($d['nota'] !== '' && (!is_numeric($d['nota']) || (float)$d['nota'] < 0 || (float)$d['nota'] > 10)) {
         $erros[] = 'A nota deve estar entre 0 e 10.';
     }
-    if (!ctype_digit($d['horas_jogadas'])) {
+
+    if ($d['horas_jogadas'] !== '' && !ctype_digit($d['horas_jogadas'])) {
         $erros[] = 'As horas jogadas devem ser um número inteiro (0 ou mais).';
     }
-    if ($d['capa_url'] !== '' && !filter_var($d['capa_url'], FILTER_VALIDATE_URL)) {
-        $erros[] = 'O link da capa não é uma URL válida.';
+
+    if ($d['capa_url'] !== '') {
+        $esquema = parse_url($d['capa_url'], PHP_URL_SCHEME);
+        if (!filter_var($d['capa_url'], FILTER_VALIDATE_URL) || !in_array($esquema, ['http', 'https'], true)) {
+            $erros[] = 'O link da capa deve ser uma URL válida iniciada com http:// ou https://.';
+        }
     }
+
+    if ($d['plataforma_id'] !== 0) {
+        if ($d['plataforma_id'] < 0) {
+            $erros[] = 'Plataforma inválida.';
+        } else {
+            $stmt = mysqli_prepare($con, "SELECT id FROM plataforma WHERE id = ? AND usuario_id = ?");
+            mysqli_stmt_bind_param($stmt, "ii", $d['plataforma_id'], $usuario_id);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_store_result($stmt);
+            if (mysqli_stmt_num_rows($stmt) === 0) {
+                $erros[] = 'A plataforma selecionada não pertence à sua conta.';
+            }
+        }
+    }
+
     return $erros;
 }

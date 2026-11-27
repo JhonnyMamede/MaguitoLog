@@ -1,0 +1,8 @@
+# Credenciais locais / hospedagem (mantenha conexao.example.php no repositorio)
+includes/conexao.php
+
+# Arquivos temporarios e anotacoes locais
+alteracoesFeitas.txt
+alteraçõesFeitas.txt
+.DS_Store
+Thumbs.db

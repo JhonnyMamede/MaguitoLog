@@ -1,51 +1,41 @@
-/* =====================================================
-   script.js - JavaScript do GameVault
-   Usa só o que foi visto na Aula 7: funções, DOM
-   (getElementById, innerHTML) e eventos (onclick, onblur,
-   onchange, onkeyup).
-   ===================================================== */
-
-/* 1) Validação do formulário de jogo (evento onclick do botão Salvar).
-      Retorna false para impedir o envio quando há erro. */
 function validarJogo() {
     let titulo = document.getElementById("titulo").value.trim();
-    let plataforma = document.getElementById("plataforma_id").value;
-    let ano = document.getElementById("ano").value;
-    let nota = document.getElementById("nota").value;
-    let horas = document.getElementById("horas_jogadas").value;
+    let ano = document.getElementById("ano").value.trim();
+    let nota = document.getElementById("nota").value.trim().replace(",", ".");
+    let horas = document.getElementById("horas_jogadas").value.trim();
+    let capa = document.getElementById("capa_url").value.trim();
     let anoMax = new Date().getFullYear() + 2;
     let erros = [];
 
-    if (titulo == "") {
+    if (titulo === "") {
         erros.push("Digite o título do jogo.");
     }
-    if (plataforma == "") {
-        erros.push("Escolha uma plataforma.");
-    }
-    if (ano != "" && (ano < 1970 || ano > anoMax)) {
+    if (ano !== "" && (isNaN(ano) || Number(ano) < 1970 || Number(ano) > anoMax)) {
         erros.push("O ano deve estar entre 1970 e " + anoMax + ".");
     }
-    if (nota != "" && (nota < 0 || nota > 10)) {
+    if (nota !== "" && (isNaN(nota) || Number(nota) < 0 || Number(nota) > 10)) {
         erros.push("A nota deve estar entre 0 e 10.");
     }
-    if (horas != "" && horas < 0) {
-        erros.push("As horas jogadas não podem ser negativas.");
+    if (horas !== "" && (isNaN(horas) || Number(horas) < 0 || !Number.isInteger(Number(horas)))) {
+        erros.push("As horas jogadas devem ser um número inteiro (0 ou mais).");
+    }
+    if (capa !== "" && !/^https?:\/\//i.test(capa)) {
+        erros.push("O link da capa deve começar com http:// ou https://.");
     }
 
     let caixa = document.getElementById("erros-js");
-    if (erros.length > 0) {
-        caixa.innerHTML = erros.join("<br>");
-        caixa.style.display = "block";
-        window.scrollTo(0, 0);
-        return false;
+    if (caixa) {
+        if (erros.length > 0) {
+            caixa.innerHTML = erros.join("<br>");
+            caixa.style.display = "block";
+            window.scrollTo(0, 0);
+            return false;
+        }
+        caixa.style.display = "none";
     }
-    caixa.style.display = "none";
-    return true;
+    return erros.length === 0;
 }
 
-/* 2) Prévia da capa (evento onblur do campo "Link da capa").
-      Mostra a imagem logo abaixo do campo; se o link estiver
-      quebrado, a prévia some. */
 function previaCapa() {
     let campo = document.getElementById("capa_url");
     let img = document.getElementById("previa-capa");
@@ -53,7 +43,7 @@ function previaCapa() {
         return;
     }
     let url = campo.value.trim();
-    if (url == "") {
+    if (url === "") {
         img.style.display = "none";
         return;
     }
@@ -62,15 +52,17 @@ function previaCapa() {
     img.src = url;
 }
 
-/* 3) Filtro em tempo real na lista de jogos (evento onkeyup do campo de busca).
-      Esconde os cards cujo título não contém o texto digitado. */
 function filtrarCards() {
-    let texto = document.getElementById("busca").value.toLowerCase();
+    let campoBusca = document.getElementById("busca");
+    if (!campoBusca) {
+        return;
+    }
+    let texto = campoBusca.value.toLowerCase();
     let cards = document.getElementsByClassName("jogo-item");
     let visiveis = 0;
 
     for (let i = 0; i < cards.length; i++) {
-        let titulo = cards[i].getAttribute("data-titulo");
+        let titulo = cards[i].getAttribute("data-titulo") || "";
         if (titulo.indexOf(texto) > -1) {
             cards[i].style.display = "";
             visiveis++;
@@ -81,12 +73,10 @@ function filtrarCards() {
 
     let aviso = document.getElementById("sem-resultado");
     if (aviso) {
-        aviso.style.display = (visiveis == 0) ? "block" : "none";
+        aviso.style.display = (visiveis === 0) ? "block" : "none";
     }
 }
 
-/* 4) Ao carregar a página (evento onload), mostra a prévia da capa
-      quando o formulário de edição já vem com um link preenchido. */
 window.onload = function () {
     previaCapa();
 };

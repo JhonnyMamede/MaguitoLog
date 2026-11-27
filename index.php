@@ -1,9 +1,10 @@
 <?php
 require_once 'includes/conexao.php';
 require_once 'includes/funcoes.php';
-include 'includes/header.php';
 
-$stmt = mysqli_prepare($con, "SELECT COUNT(*) AS total, AVG(nota) AS media, COALESCE(SUM(horas_jogadas),0) AS horas FROM jogo WHERE usuario_id = ?");
+$usuario_id = exigir_login();
+
+$stmt = mysqli_prepare($con, "SELECT COUNT(*) AS total, AVG(nota) AS media, COALESCE(SUM(horas_jogadas), 0) AS horas FROM jogo WHERE usuario_id = ?");
 mysqli_stmt_bind_param($stmt, "i", $usuario_id);
 mysqli_stmt_execute($stmt);
 $resumo = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
@@ -18,13 +19,18 @@ while ($linha = mysqli_fetch_assoc($resStatus)) {
     $contagem[$linha['status']] = (int)$linha['qtd'];
 }
 
-$stmtUltimos = mysqli_prepare($con, "SELECT j.*, p.nome AS plataforma FROM jogo j LEFT JOIN plataforma p ON p.id = j.plataforma_id WHERE j.usuario_id = ? ORDER BY j.id DESC LIMIT 4");
+$stmtUltimos = mysqli_prepare($con, "SELECT j.*, p.nome AS plataforma
+                                     FROM jogo j
+                                     LEFT JOIN plataforma p ON p.id = j.plataforma_id
+                                     WHERE j.usuario_id = ?
+                                     ORDER BY j.id DESC LIMIT 4");
 mysqli_stmt_bind_param($stmtUltimos, "i", $usuario_id);
 mysqli_stmt_execute($stmtUltimos);
 $ultimos = todas_linhas(mysqli_stmt_get_result($stmtUltimos));
 
 $titulo_pagina = 'Início';
 $pagina = 'home';
+include 'includes/header.php';
 ?>
 
 <section class="mb-5">
@@ -51,10 +57,17 @@ $pagina = 'home';
 </section>
 
 <section>
-  <h2 class="secao-titulo">Adicionados recentemente</h2>
+  <h2 class="secao-titulo mb-3">Adicionados recentemente</h2>
+  <?php if (empty($ultimos)): ?>
+    <div class="vazio">
+      <p class="mb-2">Sua estante ainda está vazia.</p>
+      <a href="cadastrar.php" class="btn btn-gv btn-sm">Adicionar primeiro jogo</a>
+    </div>
+  <?php else: ?>
     <div class="row">
       <?php foreach ($ultimos as $j) { include 'includes/card_jogo.php'; } ?>
     </div>
+  <?php endif; ?>
 </section>
 
 <?php include 'includes/footer.php'; ?>

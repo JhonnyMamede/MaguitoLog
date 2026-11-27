@@ -1,39 +1,45 @@
 -- ==========================================================
 -- BANCO DE DADOS: MAGUITOLOG
 -- Estrutura completa e atualizada
+--
+-- INSTRUCOES DE IMPORTACAO:
+-- 1. No InfinityFree (hospedagem): o banco ja vem criado pelo
+--    painel (ex.: if0_XXXXXXXX_maguitolog). Basta selecionar o
+--    banco no phpMyAdmin, abrir a aba SQL e executar este script.
+-- 2. No computador local (XAMPP/WAMP): crie o banco antes no
+--    phpMyAdmin (ex.: backlog_jogos), selecione-o e execute.
 -- ==========================================================
 
-CREATE DATABASE IF NOT EXISTS backlog_jogos 
-DEFAULT CHARACTER SET utf8mb4 
-DEFAULT COLLATE utf8mb4_unicode_ci;
-
-USE backlog_jogos;
+-- CREATE DATABASE IF NOT EXISTS backlog_jogos
+-- DEFAULT CHARACTER SET utf8mb4
+-- DEFAULT COLLATE utf8mb4_unicode_ci;
+-- USE backlog_jogos;
 
 -- ----------------------------------------------------------
--- 1. Tabela de Usuários
+-- 1. Tabela de Usuarios
 -- ----------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuario (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NULL DEFAULT NULL,
+    nome VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(150) NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------
--- 2. Tabela de Plataformas (Isolada por usuário)
+-- 2. Tabela de Plataformas (Isolada por usuario)
 -- ----------------------------------------------------------
 CREATE TABLE IF NOT EXISTS plataforma (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(60) NOT NULL,
     usuario_id INT NOT NULL,
-    CONSTRAINT fk_plataforma_usuario 
-        FOREIGN KEY (usuario_id) REFERENCES usuario(id) 
+    CONSTRAINT fk_plataforma_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------
--- 3. Tabela de Jogos (Isolada por usuário + Status Platinado)
+-- 3. Tabela de Jogos (Isolada por usuario + Status Platinado)
 -- ----------------------------------------------------------
 CREATE TABLE IF NOT EXISTS jogo (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -48,10 +54,10 @@ CREATE TABLE IF NOT EXISTS jogo (
     plataforma_id INT DEFAULT NULL,
     usuario_id INT NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_jogo_plataforma 
-        FOREIGN KEY (plataforma_id) REFERENCES plataforma(id) 
+    CONSTRAINT fk_jogo_plataforma
+        FOREIGN KEY (plataforma_id) REFERENCES plataforma(id)
         ON DELETE SET NULL,
-    CONSTRAINT fk_jogo_usuario 
-        FOREIGN KEY (usuario_id) REFERENCES usuario(id) 
+    CONSTRAINT fk_jogo_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,7 +1,8 @@
 <?php
 require_once 'includes/conexao.php';
 require_once 'includes/funcoes.php';
-include 'includes/header.php';
+
+$usuario_id = exigir_login();
 
 $busca  = trim($_GET['busca'] ?? '');
 $status = $_GET['status'] ?? '';
@@ -27,18 +28,23 @@ if ($plat > 0) {
     $types .= "i";
 }
 
-$sql = "SELECT j.*, p.nome AS plataforma FROM jogo j LEFT JOIN plataforma p ON p.id = j.plataforma_id WHERE " . implode(" AND ", $where) . " ORDER BY j.titulo";
+$sql = "SELECT j.*, p.nome AS plataforma
+        FROM jogo j
+        LEFT JOIN plataforma p ON p.id = j.plataforma_id
+        WHERE " . implode(" AND ", $where) . "
+        ORDER BY j.titulo";
 
 $stmt = mysqli_prepare($con, $sql);
 mysqli_stmt_bind_param($stmt, $types, ...$params);
 mysqli_stmt_execute($stmt);
 $jogos = todas_linhas(mysqli_stmt_get_result($stmt));
 
-$plataformas = buscar_plataformas($con);
+$plataformas = buscar_plataformas($con, $usuario_id);
 $filtrando = ($busca !== '' || isset($STATUS[$status]) || $plat > 0);
 
 $titulo_pagina = 'Meus jogos';
 $pagina = 'listar';
+include 'includes/header.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
@@ -51,7 +57,7 @@ $pagina = 'listar';
     <div class="form-group col-md-5">
       <label for="busca">Título</label>
       <input type="text" class="form-control" id="busca" name="busca" value="<?= e($busca) ?>"
-             placeholder="Digite para filtrar">
+             placeholder="Digite para filtrar" onkeyup="filtrarCards()">
     </div>
     <div class="form-group col-md-3">
       <label for="status">Status</label>
@@ -80,12 +86,12 @@ $pagina = 'listar';
   <?php endif; ?>
 </form>
 
-<p class="text-muted"><?= count($jogos) ?> jogos encontrados</p>
+<p class="text-muted"><?= count($jogos) ?> jogo(s) encontrado(s)</p>
 <div class="row" id="lista-jogos">
   <?php foreach ($jogos as $j) { include 'includes/card_jogo.php'; } ?>
 </div>
-<div id="sem-resultado" class="vazio" style="display:none;">
-  <p>Nenhum jogo com esse título.</p>
+<div id="sem-resultado" class="vazio" style="<?= count($jogos) === 0 ? '' : 'display:none;' ?>">
+  <p class="mb-0">Nenhum jogo encontrado.</p>
 </div>
 
 <?php include 'includes/footer.php'; ?>
