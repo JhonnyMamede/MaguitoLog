@@ -1,4 +1,4 @@
-function validarJogo() {
+function validarJogo() { // lê valores, valida campos, intervalos. Se houver erro cancela o envio do formulário sem gastar requisição ao servidor
     let titulo = document.getElementById("titulo").value.trim();
     let ano = document.getElementById("ano").value.trim();
     let nota = document.getElementById("nota").value.trim().replace(",", ".");
@@ -36,7 +36,7 @@ function validarJogo() {
     return erros.length === 0;
 }
 
-function previaCapa() {
+function previaCapa() { // mostra a mniatura e esconde se o link tiver quebrado
     let campo = document.getElementById("capa_url");
     let img = document.getElementById("previa-capa");
     if (!campo || !img) {
@@ -52,7 +52,7 @@ function previaCapa() {
     img.src = url;
 }
 
-function filtrarCards() {
+function filtrarCards() { // dispara o evento onkeyup (a cada tecla digitada no campo de busca em listar.php)
     let campoBusca = document.getElementById("busca");
     if (!campoBusca) {
         return;
@@ -61,7 +61,7 @@ function filtrarCards() {
     let cards = document.getElementsByClassName("jogo-item");
     let visiveis = 0;
 
-    for (let i = 0; i < cards.length; i++) {
+    for (let i = 0; i < cards.length; i++) { //percorre todos os elementos com classe .jogo-item, lê o atributo data-titulo filtrando a estante
         let titulo = cards[i].getAttribute("data-titulo") || "";
         if (titulo.indexOf(texto) > -1) {
             cards[i].style.display = "";

@@ -2,30 +2,30 @@
 require_once 'includes/conexao.php';
 require_once 'includes/funcoes.php';
 
-if (!empty($_SESSION['usuario_logado']) && !empty($_SESSION['usuario_id'])) {
+if (!empty($_SESSION['usuario_logado']) && !empty($_SESSION['usuario_id'])) { // se a pessoa já estiver logada e tentar abrir o login.php, é direcionada ao index.php
     redirecionar('index.php');
 }
 
 $erro = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    validar_csrf();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { // só roda quando o usuário clica no botão "Entrar" do formulário HTML lá de baixo
+    validar_csrf(); // confere o código pra evitar que receba outros dados do próprio navegador
 
     $nome = trim($_POST['nome'] ?? '');
     $senha = $_POST['senha'] ?? '';
 
     if ($nome !== '' && $senha !== '') {
-        $stmt = mysqli_prepare($con, "SELECT id, nome, senha FROM usuario WHERE nome = ?");
+        $stmt = mysqli_prepare($con, "SELECT id, nome, senha FROM usuario WHERE nome = ?"); //aqui é evitado o sql injection (preenche o ? ao invés de concatenar diretamente o que o usuário digitou)
         mysqli_stmt_bind_param($stmt, "s", $nome);
         mysqli_stmt_execute($stmt);
         $usuario = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-        if ($usuario && password_verify($senha, $usuario['senha'])) {
-            session_regenerate_id(true);
-            $_SESSION['usuario_id'] = (int)$usuario['id'];
+        if ($usuario && password_verify($senha, $usuario['senha'])) { // pega a senha, aplica a mesma coisa do hash e confere com o $usuario['senha']
+            session_regenerate_id(true); // evita entrar sempre com o mesmo cookie de sessão (aumenta a segurança)
+            $_SESSION['usuario_id'] = (int)$usuario['id']; //salva id, nome e o aviso de usuario logado = true
             $_SESSION['usuario_nome'] = $usuario['nome'];
             $_SESSION['usuario_logado'] = true;
-            redirecionar('index.php');
+            redirecionar('index.php'); //redireciona para index.php
         } else {
             $erro = 'Usuário ou senha inválidos.';
         }

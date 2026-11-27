@@ -9,9 +9,9 @@ if (!empty($_SESSION['usuario_logado']) && !empty($_SESSION['usuario_id'])) {
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    validar_csrf();
+    validar_csrf(); //verifica o token CSRF
 
-    $nome = trim($_POST['nome'] ?? '');
+    $nome = trim($_POST['nome'] ?? ''); // verifica se tem alguém com o mesmo nome
     $senha = $_POST['senha'] ?? '';
 
     if ($nome !== '' && $senha !== '') {
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (mysqli_stmt_num_rows($stmt) > 0) {
                 $erro = 'Este nome de usuário já está em uso. Escolha outro.';
             } else {
-                $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
+                $senhaHash = password_hash($senha, PASSWORD_DEFAULT); // aplica o algoritmo que seleciona um código para cada senha (único)
                 $stmtInsert = mysqli_prepare($con, "INSERT INTO usuario (nome, senha) VALUES (?, ?)");
                 mysqli_stmt_bind_param($stmtInsert, "ss", $nome, $senhaHash);
 

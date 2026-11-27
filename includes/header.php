@@ -1,12 +1,15 @@
 <?php
+/**
+ * Centraliza o head (bootStrap (botões e responsividade), fontes do google e o estilo css)
+ */
 require_once __DIR__ . '/conexao.php';
 require_once __DIR__ . '/funcoes.php';
 
-$usuario_id = exigir_login();
+$usuario_id = exigir_login(); //força a qualquer página que der um include 'header.php' que tenha o usuário logado
 $usuario_nome = $_SESSION['usuario_nome'] ?? '';
 
 $titulo_pagina = $titulo_pagina ?? 'MaguitoLog';
-$pagina = $pagina ?? '';
+$pagina = $pagina ?? ''; //definido por cada arquivo que inclui o header.php 
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -53,4 +56,4 @@ $pagina = $pagina ?? '';
 </nav>
 
 <main class="container py-4">
-<?php mostrar_flash(); ?>
+<?php mostrar_flash(); // avisos rápidos como "Jogo excluído"... ?> 
