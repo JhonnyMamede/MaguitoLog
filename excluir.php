@@ -5,7 +5,7 @@ include 'includes/header.php';
 
 $id = (int)($_REQUEST['id'] ?? 0);
 
-$stmt = mysqli_prepare($con, "SELECT j.*, p.nome AS plataforma FROM jogo j JOIN plataforma p ON p.id = j.plataforma_id WHERE j.id = ? AND j.usuario_id = ?");
+$stmt = mysqli_prepare($con, "SELECT j.*, p.nome AS plataforma FROM jogo j LEFT JOIN plataforma p ON p.id = j.plataforma_id WHERE j.id = ? AND j.usuario_id = ?");
 mysqli_stmt_bind_param($stmt, "ii", $id, $usuario_id);
 mysqli_stmt_execute($stmt);
 $j = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));

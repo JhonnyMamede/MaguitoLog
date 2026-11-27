@@ -5,7 +5,7 @@ require_once 'includes/funcoes.php';
 
 $id = (int)($_GET['id'] ?? 0);
 $res = mysqli_query($con, "SELECT j.*, p.nome AS plataforma
-                           FROM jogo j JOIN plataforma p ON p.id = j.plataforma_id
+                           FROM jogo j LEFT JOIN plataforma p ON p.id = j.plataforma_id
                            WHERE j.id = " . $id);
 $j = mysqli_fetch_assoc($res);
 
@@ -44,10 +44,10 @@ include 'includes/header.php';
       <dt class="col-sm-4">Cadastrado em</dt><dd class="col-sm-8"><?= e(date('d/m/Y', strtotime($j['criado_em']))) ?></dd>
     </dl>
 
-    <?php if (!empty($j['comentario'])): ?>
+    <?php if (!empty($j['comentarios'])): ?>
       <div class="painel mb-4">
         <h2 class="h6">Comentário</h2>
-        <p class="mb-0"><?= nl2br(e($j['comentario'])) ?></p>
+        <p class="mb-0"><?= nl2br(e($j['comentarios'])) ?></p>
       </div>
     <?php endif; ?>
 

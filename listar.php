@@ -27,7 +27,7 @@ if ($plat > 0) {
     $types .= "i";
 }
 
-$sql = "SELECT j.*, p.nome AS plataforma FROM jogo j JOIN plataforma p ON p.id = j.plataforma_id WHERE " . implode(" AND ", $where) . " ORDER BY j.titulo";
+$sql = "SELECT j.*, p.nome AS plataforma FROM jogo j LEFT JOIN plataforma p ON p.id = j.plataforma_id WHERE " . implode(" AND ", $where) . " ORDER BY j.titulo";
 
 $stmt = mysqli_prepare($con, $sql);
 mysqli_stmt_bind_param($stmt, $types, ...$params);

@@ -18,7 +18,7 @@ while ($linha = mysqli_fetch_assoc($resStatus)) {
     $contagem[$linha['status']] = (int)$linha['qtd'];
 }
 
-$stmtUltimos = mysqli_prepare($con, "SELECT j.*, p.nome AS plataforma FROM jogo j JOIN plataforma p ON p.id = j.plataforma_id WHERE j.usuario_id = ? ORDER BY j.id DESC LIMIT 4");
+$stmtUltimos = mysqli_prepare($con, "SELECT j.*, p.nome AS plataforma FROM jogo j LEFT JOIN plataforma p ON p.id = j.plataforma_id WHERE j.usuario_id = ? ORDER BY j.id DESC LIMIT 4");
 mysqli_stmt_bind_param($stmtUltimos, "i", $usuario_id);
 mysqli_stmt_execute($stmtUltimos);
 $ultimos = todas_linhas(mysqli_stmt_get_result($stmtUltimos));

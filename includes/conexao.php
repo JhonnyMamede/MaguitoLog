@@ -7,10 +7,10 @@
 //   No WAMP da aula o host era "localhost:3308"; use a porta do seu MySQL.
 // HOSPEDAGEM: troque os 4 valores pelos dados do painel (Aula 8).
 // ---------------------------------------------------------
-$host   = "localhost";        // InfinityFree: ex. sql210.infinityfree.com
-$user   = "dev";             // InfinityFree: ex. if0_39176412
-$pass   = "senha123";                 // InfinityFree: senha da conta de hospedagem (vPanel)
-$dbname = "backlog_jogos";    // InfinityFree: ex. if0_39176412_backlog
+$host   = "sql104.infinityfree.com";        // InfinityFree: ex. sql210.infinityfree.com
+$user   = "if0_43502426";             // InfinityFree: ex. if0_39176412
+$pass   = "ysxagitS9itHwG";                 // InfinityFree: senha da conta de hospedagem (vPanel)
+$dbname = "if0_43502426_maguitolog";    // InfinityFree: ex. if0_39176412_backlog
 
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
