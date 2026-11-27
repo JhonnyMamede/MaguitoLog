@@ -1,5 +1,5 @@
 <?php
-// Card de um jogo. Espera a variável $j (linha do SELECT com o campo "plataforma").
+
 $classe = $STATUS_CLASSE[$j['status']] ?? '';
 $isPlatinado = ($j['status'] === 'platinado');
 ?>

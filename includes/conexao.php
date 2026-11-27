@@ -1,12 +1,5 @@
 <?php
-// ---------------------------------------------------------
-// conexao.php - conexão com o MySQL usando mysqli_connect
-// (mesmo método visto na Aula 6).
-//
-// LOCAL (WAMP/XAMPP): host "localhost", user "root", senha vazia.
-//   No WAMP da aula o host era "localhost:3308"; use a porta do seu MySQL.
-// HOSPEDAGEM: troque os 4 valores pelos dados do painel (Aula 8).
-// ---------------------------------------------------------
+
 $host   = "sql104.infinityfree.com";        // InfinityFree: ex. sql210.infinityfree.com
 $user   = "if0_43502426";             // InfinityFree: ex. if0_39176412
 $pass   = "ysxagitS9itHwG";                 // InfinityFree: senha da conta de hospedagem (vPanel)

@@ -45,10 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $comVal = ($d['comentarios'] !== '') ? $d['comentarios'] : null;
         $platVal = ($d['plataforma_id'] !== 0) ? $d['plataforma_id'] : null;
 
-        // Query com 11 parâmetros (9 campos + id + usuario_id)
+
         $stmtUpdate = mysqli_prepare($con, "UPDATE jogo SET titulo = ?, genero = ?, ano = ?, capa_url = ?, status = ?, nota = ?, horas_jogadas = ?, comentarios = ?, plataforma_id = ? WHERE id = ? AND usuario_id = ?");
         
-        // Tipos exatos: ssissdisiii (11 letras para 11 variáveis)
+
         mysqli_stmt_bind_param($stmtUpdate, "ssissdisiii", 
             $d['titulo'], $genVal, $anoVal, $capaVal, $d['status'], 
             $notaVal, $horasVal, $comVal, $platVal, $id, $usuario_id

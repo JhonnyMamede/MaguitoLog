@@ -2,13 +2,12 @@
 // ---------------------------------------------------------
 // funcoes.php - funções reutilizadas pelas páginas
 // ---------------------------------------------------------
-
 // Status do jogo: valor salvo no banco => texto mostrado na tela
 $STATUS = [
     'quero_jogar' => 'Quero jogar',
     'jogando'     => 'Jogando',
     'zerado'      => 'Zerado',
-    'platinado'   => 'Platinado', // <--- Novo status adicionado
+    'platinado'   => 'Platinado',
     'abandonado'  => 'Abandonado',
 ];
 
@@ -17,12 +16,11 @@ $STATUS_CLASSE = [
     'quero_jogar' => 'st-quero',
     'jogando'     => 'st-jogando',
     'zerado'      => 'st-zerado',
-    'platinado'   => 'st-platinado', // <--- Nova classe CSS adicionada
-    'abandonado'  => 'st-abandonado', // (ou mantem 'st-abandonado')
+    'platinado'   => 'st-platinado',
+    'abandonado'  => 'st-abandonado', 
 ];
 
-// Funções de reserva: se a hospedagem não tiver a extensão mbstring,
-// estas versões simples evitam erro fatal (funcionam com acentos).
+
 if (!function_exists('mb_strlen')) {
     function mb_strlen($s) { return preg_match_all('/./us', (string)$s); }
 }
@@ -39,17 +37,17 @@ if (!function_exists('mb_strtoupper')) {
     function mb_strtoupper($s) { return strtoupper((string)$s); }
 }
 
-// e() = escapa o texto antes de imprimir no HTML (evita XSS)
+
 function e($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
 }
 
-// esc() = escapa o texto antes de colocar dentro de um comando SQL
+
 function esc($con, $valor) {
     return mysqli_real_escape_string($con, (string)$valor);
 }
 
-// Devolve o texto pronto para o SQL: 'texto' ou NULL quando vazio
+
 function sql_texto($con, $valor) {
     if ($valor === null || $valor === '') {
         return "NULL";
@@ -57,7 +55,7 @@ function sql_texto($con, $valor) {
     return "'" . esc($con, $valor) . "'";
 }
 
-// Devolve um inteiro pronto para o SQL ou NULL quando vazio
+
 function sql_inteiro($valor) {
     if ($valor === null || $valor === '') {
         return "NULL";
@@ -65,7 +63,7 @@ function sql_inteiro($valor) {
     return (string)(int)$valor;
 }
 
-// Devolve a nota (decimal) pronta para o SQL ou NULL quando vazia
+
 function sql_nota($valor) {
     if ($valor === null || $valor === '') {
         return "NULL";
